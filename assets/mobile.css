@@ -1,0 +1,29 @@
+/* Phone layout (≤ 480px design target, fluid up to tablet) */
+html{scroll-padding-top:64px}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:16px}
+.nav{padding:8px 0;padding-top:max(8px,env(safe-area-inset-top,0px))}.nav-in{justify-content:space-between;gap:12px}
+.links{display:none}
+.hero{padding:28px 0 40px}.hero-in{display:block}
+h1{font-size:clamp(38px,12vw,52px)}.lead{font-size:18px}
+.steps{grid-template-columns:1fr;gap:8px}.steps li{display:grid;grid-template-columns:30px 1fr;column-gap:12px;align-items:center;padding:12px 14px}
+.steps span{grid-row:span 2}.steps b{margin:0;font-size:16px}
+.btns{flex-direction:column}.btns .btn{width:100%}
+.stores{flex-direction:row}.store{flex:1 1 150px;justify-content:center}
+.hero-vis{margin-top:44px;height:540px;margin-bottom:60px}.phone{width:min(270px,76vw)}
+.toast{right:0;left:auto;bottom:-52px;max-width:210px;padding:10px 12px}.toast small{font-size:12px}
+.sec{padding:56px 0}
+.grid4,.grid3{grid-template-columns:1fr;gap:12px;margin-top:32px}
+.pcard{display:grid;grid-template-columns:44px 1fr;column-gap:12px;padding:18px}.pn{grid-row:span 2;font-size:26px}.pcard b{margin:0}
+.bar{height:48px;font-size:12px;margin-top:28px}.bar span{padding:0 8px}.b1{flex:2.6}.b3{flex:1}.b3,.b2{justify-content:center;padding:0 4px!important}.barcap{font-size:11px}.barcap .mid{display:none}
+.fixes{margin-top:32px}.fix{flex-direction:column;gap:6px}.pain,.gain{flex:none;width:100%;padding:16px}.pain{font-size:15px}.gain b{font-size:17px}
+.stats{gap:36px}.stats span{font-size:17px}
+.whos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:32px calc(-1*clamp(16px,4vw,48px)) 0;padding:0 clamp(16px,4vw,48px) 8px;-webkit-overflow-scrolling:touch}
+.whos .wcard{flex:0 0 82%;scroll-snap-align:center}
+.pv{font-size:44px}
+.faqbox{padding:2px 16px}summary{font-size:17px;min-height:44px;align-items:center}details{padding:6px 0}details p{padding-bottom:12px}
+.yelband .btns{flex-direction:column}.yelband .stores{flex-direction:column}.yelband .store{width:100%}
+.contact{word-break:break-word}
+.foot{flex-direction:column;align-items:center;text-align:center}
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -1px 0 rgba(60,60,67,.18)}
+.sticky .btn{width:100%}
+@media(min-width:600px){.grid4{grid-template-columns:1fr 1fr}.whos .wcard{flex-basis:46%}}

@@ -1,0 +1,8 @@
+/* Desktop layout (≥ 769px) */
+.hero-in{flex-wrap:nowrap;gap:64px}.hero-vis{height:560px}
+.phone{position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%}
+.toast{right:0;bottom:150px}
+.grid4{grid-template-columns:repeat(4,1fr)}.grid3{grid-template-columns:repeat(3,1fr)}
+.who-s,.who-c,.who-h{min-height:340px}
+@media(max-width:1000px){.grid4{grid-template-columns:repeat(2,1fr)}.hero-in{gap:32px}}
+@media(max-width:860px){.links{display:none}.nav-in{justify-content:space-between}.hero-in{flex-wrap:wrap}.grid3{grid-template-columns:1fr}}
