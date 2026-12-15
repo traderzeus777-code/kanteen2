@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kanteen Survey · Skip the pila</title>
+<meta name="description" content="1-minute survey para sa mas mabilis na canteen.">
+<meta name="theme-color" content="#FFC72C">
+<style>
+:root{--mango:#FFC72C;--ink:#1C1C1E;--butter:#FFF3CC;--edge:#D9A300;--muted:#6B6B70;--line:#E7E2D3;--bad:#D70015}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--butter);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;padding:4px 0 12px}
+header svg{height:22px;width:auto;flex:none}
+.bar{flex:1;height:10px;border-radius:99px;background:#fff;border:2px solid var(--ink);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--mango);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.back{border:none;background:none;font:inherit;font-weight:800;font-size:22px;width:32px;height:32px;border-radius:10px;cursor:pointer;visibility:hidden}
+.demo{background:var(--ink);color:#fff;font-size:11.5px;font-weight:600;text-align:center;padding:6px;border-radius:10px;margin-bottom:10px;display:none}
+.stage{flex:1;position:relative}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateX(40px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.screen.on{opacity:1;pointer-events:auto;transform:none;position:relative}
+.screen.out{transform:translateX(-40px)}
+.emoji{align-self:flex-start;font-size:56px;line-height:1;margin:8px 0 14px;display:inline-block;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{0%{transform:scale(.2) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+h1{font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:15px;line-height:1.5;margin-top:8px}
+.opts{display:grid;gap:10px;margin-top:22px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;font-size:17px;font-weight:700;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:18px;padding:15px 16px;box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .1s,box-shadow .1s,background .15s}
+.opt .e{font-size:26px;line-height:1}
+.opt small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.opt.sel{background:var(--mango)}
+.opts.two .opt{flex-direction:column;text-align:center;padding:16px 8px}
+.faces{display:flex;justify-content:space-between;gap:6px;margin-top:26px}
+.face{flex:1;font-size:34px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:12px 0 8px;box-shadow:0 4px 0 var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s}
+.face small{font-size:10.5px;font-weight:700;color:var(--muted);font-family:inherit}
+.face:hover{transform:translateY(-3px)}
+.face.sel{background:var(--mango);transform:scale(1.08)}
+input[type=text]{width:100%;font:inherit;font-size:19px;font-weight:700;padding:16px;border:2px solid var(--ink);border-radius:16px;background:#fff;outline:none;margin-top:22px;box-shadow:0 4px 0 var(--ink)}
+input[type=text]:focus{box-shadow:0 4px 0 var(--ink),0 0 0 5px rgba(255,199,44,.55)}
+input::placeholder{color:#b9b3a3;font-weight:600}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;font-weight:600;color:#333;cursor:pointer}
+.toggle input{width:22px;height:22px;accent-color:var(--ink)}
+.list{margin-top:12px;max-height:46vh;overflow:auto;display:grid;gap:8px;padding:2px 2px 8px}
+.list button{font:inherit;font-size:15px;font-weight:700;text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
+.list button small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:1px}
+.list button:hover,.list button:focus{border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font:inherit;font-size:14px;font-weight:700;padding:10px 14px;border:2px solid var(--line);border-radius:99px;background:#fff;cursor:pointer;transition:transform .1s}
+.chip:active{transform:scale(.95)}
+.chip.sel{background:var(--mango);border-color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+.lbl{font-weight:800;font-size:14px;margin-top:20px}
+.wait{margin-top:24px;text-align:center}
+.wait .big{font-size:84px;line-height:1;transition:transform .2s}
+.wait .num{font-size:44px;font-weight:800;margin-top:8px}
+.wait .num span{font-size:20px;color:var(--muted)}
+.wait input{width:100%;margin-top:18px;accent-color:var(--ink);height:28px}
+.fact{margin-top:18px;background:#fff;border:2px dashed var(--edge);border-radius:16px;padding:12px 14px;font-size:14.5px;line-height:1.45;font-weight:600}
+.fact b{font-size:17px}
+.next{margin-top:auto;padding-top:20px}
+.cta{width:100%;font:inherit;font-weight:800;font-size:17px;padding:16px;border-radius:18px;border:2px solid var(--ink);background:var(--mango);color:var(--ink);box-shadow:0 5px 0 var(--ink);cursor:pointer;transition:transform .1s,box-shadow .1s}
+.cta:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.cta[disabled]{opacity:.45;pointer-events:none}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.5;color:#444;margin-top:16px}
+.consent input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--ink)}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.hp{position:absolute;left:-9999px}
+.ticket{margin-top:20px;background:#fff;border:2px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:18px;position:relative}
+.ticket:before,.ticket:after{content:'';position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;background:var(--butter);border:2px solid var(--ink);border-radius:50%}
+.ticket:before{left:-11px;clip-path:inset(0 0 0 50%)} .ticket:after{right:-11px;clip-path:inset(0 50% 0 0)}
+.ticket .no{font-size:40px;font-weight:800}
+.ticket .t{font-size:13px;color:var(--muted);font-weight:600}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+.hello{align-self:flex-start;display:inline-block;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:.05em}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:500;font-display:swap;src:url(/survey/fonts/pjs-500.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:600;font-display:swap;src:url(/survey/fonts/pjs-600.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:700;font-display:swap;src:url(/survey/fonts/pjs-700.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:800;font-display:swap;src:url(/survey/fonts/pjs-800.woff2) format('woff2')}
+
+.privacy{list-style:none;display:grid;gap:10px;margin-top:18px}
+.privacy li{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.plink{display:inline-block;margin-top:12px;font-size:14px;font-weight:800;color:var(--ink)}
+.consent a{color:var(--ink);font-weight:800}
+.consent.main{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px;margin-top:18px;font-size:13px}
+.tiny{font-size:12px;color:var(--muted);margin-top:8px}
+.cta.ghost{background:#fff}
+
+.demo-wrap{display:flex;gap:16px;align-items:center;margin-top:18px}
+.phone{flex:none;width:132px;height:232px;background:var(--ink);border-radius:26px;padding:8px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.phone .scr{position:relative;width:100%;height:100%;background:#fff;border-radius:19px;overflow:hidden}
+.st{position:absolute;inset:0;padding:12px 10px;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s;font-size:11px}
+.st.on{opacity:1;transform:none}
+.st .hd{font-weight:800;font-size:12px;margin-bottom:8px}
+.mi{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:5px 7px;margin-bottom:5px;font-weight:700}
+.mi.pick{border-color:var(--ink);background:var(--mango)}
+.paybtn{margin-top:8px;background:var(--mango);border:1.5px solid var(--ink);border-radius:10px;text-align:center;padding:7px;font-weight:800}
+.ok{text-align:center;margin-top:8px}
+.ok .big{font-size:30px;line-height:1.1}
+.notif{position:absolute;left:8px;right:8px;top:10px;background:var(--ink);color:#fff;border-radius:12px;padding:8px;font-weight:700;font-size:10.5px;animation:drop .5s cubic-bezier(.3,1.5,.5,1) both}
+.notif b{color:var(--mango)}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}}
+.tkt{margin-top:74px;text-align:center;border:2px dashed var(--edge);border-radius:12px;padding:8px}
+.tkt .num{font-size:28px;font-weight:800}
+.steps{display:grid;gap:8px;flex:1}
+.stp{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border:2px solid var(--line);border-radius:14px;background:#fff;font-size:13.5px;line-height:1.35;transition:border-color .3s,background .3s,transform .3s}
+.stp b{display:block;font-size:14px}
+.stp .no{flex:none;width:24px;height:24px;border-radius:50%;background:var(--butter);border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+.stp.on{border-color:var(--ink);background:var(--butter);transform:translateX(4px)}
+.stp.on .no{background:var(--mango)}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.facts span{background:#fff;border:2px solid var(--ink);border-radius:99px;padding:6px 11px;font-size:12.5px;font-weight:800}
+
+.how{display:grid;gap:8px;margin-top:12px}
+.hrow{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);padding:8px 12px 8px 8px}
+.mini{flex:none;width:79px;height:139px;overflow:hidden}
+.mini .phone{transform:scale(.6);transform-origin:top left}
+.htxt{display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:2px;align-items:center;font-size:13.5px;line-height:1.4;color:#333}
+.htxt .no{grid-row:span 2;width:26px;height:26px;border-radius:50%;background:var(--mango);border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;align-self:start}
+.htxt b{font-size:15.5px;color:var(--ink)}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="app">
+  <header>
+    <button class="back" id="back" aria-label="Back">←</button>
+    <div class="bar"><i id="bar"></i></div>
+    <svg viewBox="0 0 771.3 130.3" aria-label="Kanteen"><g transform="scale(0.37322) translate(-100,-84)"><path fill="#1C1C1E" d="M156,84H356A56,56 0 0 1 412,140V218.0A38,38 0 0 0 412,294.0V372A56,56 0 0 1 356,428H156A56,56 0 0 1 100,372V294.0A38,38 0 0 0 100,218.0V140A56,56 0 0 1 156,84Z"></path><g fill="#FFC72C"><path transform="translate(161.38,351.00) scale(0.25503)" d="M66 0V-745H221V-372L178 -387L476 -745H670L375 -389L384 -499L676 0H495L313 -315L221 -204V0Z"></path></g></g><path fill="#1C1C1E" transform="translate(158.51,128.39) scale(0.16)" d="M55 0V-757H205V-272L149 -290L390 -546H575L377 -326L574 0H404L239 -277L326 -299L159 -117L205 -204V0Z M780.0 12Q721.0 12 678.0 -7.0Q635.0 -26 612.0 -61.5Q589.0 -97 589.0 -146Q589.0 -192 610.0 -227.5Q631.0 -263 674.5 -287.0Q718.0 -311 783.0 -321L950.0 -348V-238L810.0 -213Q778.0 -207 761.0 -192.5Q744.0 -178 744.0 -151Q744.0 -126 763.0 -112.0Q782.0 -98 810.0 -98Q847.0 -98 875.0 -114.0Q903.0 -130 918.5 -157.5Q934.0 -185 934.0 -218V-360Q934.0 -391 909.5 -412.0Q885.0 -433 843.0 -433Q803.0 -433 772.5 -411.0Q742.0 -389 728.0 -353L608.0 -410Q624.0 -456 659.0 -489.0Q694.0 -522 743.0 -540.0Q792.0 -558 850.0 -558Q919.0 -558 972.0 -533.0Q1025.0 -508 1054.5 -463.5Q1084.0 -419 1084.0 -360V0H944.0V-88L978.0 -94Q954.0 -58 925.0 -34.5Q896.0 -11 860.0 0.5Q824.0 12 780.0 12Z M1164.0 0V-546H1304.0V-438L1296.0 -462Q1315.0 -511 1357.5 -534.5Q1400.0 -558 1457.0 -558Q1519.0 -558 1565.5 -532.0Q1612.0 -506 1638.0 -459.5Q1664.0 -413 1664.0 -351V0H1514.0V-319Q1514.0 -351 1501.5 -374.0Q1489.0 -397 1466.5 -410.0Q1444.0 -423 1414.0 -423Q1385.0 -423 1362.0 -410.0Q1339.0 -397 1326.5 -374.0Q1314.0 -351 1314.0 -319V0Z M1996.0 6Q1897.0 6 1842.5 -47.5Q1788.0 -101 1788.0 -197V-416H1696.0V-546H1701.0Q1743.0 -546 1765.5 -567.0Q1788.0 -588 1788.0 -630V-670H1938.0V-546H2066.0V-416H1938.0V-207Q1938.0 -179 1948.0 -160.5Q1958.0 -142 1979.0 -133.0Q2000.0 -124 2031.0 -124Q2038.0 -124 2047.0 -125.0Q2056.0 -126 2066.0 -127V0Q2051.0 2 2032.0 4.0Q2013.0 6 1996.0 6Z M2387.0 12Q2300.0 12 2236.0 -26.5Q2172.0 -65 2137.0 -130.0Q2102.0 -195 2102.0 -274Q2102.0 -356 2138.5 -420.0Q2175.0 -484 2237.0 -521.0Q2299.0 -558 2377.0 -558Q2442.0 -558 2492.0 -537.5Q2542.0 -517 2576.5 -480.0Q2611.0 -443 2629.0 -394.5Q2647.0 -346 2647.0 -289Q2647.0 -273 2645.5 -257.5Q2644.0 -242 2640.0 -231H2231.0V-341H2555.0L2484.0 -289Q2494.0 -332 2483.0 -365.5Q2472.0 -399 2444.5 -418.5Q2417.0 -438 2377.0 -438Q2338.0 -438 2310.0 -419.0Q2282.0 -400 2268.0 -363.0Q2254.0 -326 2257.0 -273Q2253.0 -227 2268.0 -192.0Q2283.0 -157 2314.0 -137.5Q2345.0 -118 2389.0 -118Q2429.0 -118 2457.5 -134.0Q2486.0 -150 2502.0 -178L2622.0 -121Q2606.0 -81 2571.5 -51.0Q2537.0 -21 2490.0 -4.5Q2443.0 12 2387.0 12Z M2968.0 12Q2881.0 12 2817.0 -26.5Q2753.0 -65 2718.0 -130.0Q2683.0 -195 2683.0 -274Q2683.0 -356 2719.5 -420.0Q2756.0 -484 2818.0 -521.0Q2880.0 -558 2958.0 -558Q3023.0 -558 3073.0 -537.5Q3123.0 -517 3157.5 -480.0Q3192.0 -443 3210.0 -394.5Q3228.0 -346 3228.0 -289Q3228.0 -273 3226.5 -257.5Q3225.0 -242 3221.0 -231H2812.0V-341H3136.0L3065.0 -289Q3075.0 -332 3064.0 -365.5Q3053.0 -399 3025.5 -418.5Q2998.0 -438 2958.0 -438Q2919.0 -438 2891.0 -419.0Q2863.0 -400 2849.0 -363.0Q2835.0 -326 2838.0 -273Q2834.0 -227 2849.0 -192.0Q2864.0 -157 2895.0 -137.5Q2926.0 -118 2970.0 -118Q3010.0 -118 3038.5 -134.0Q3067.0 -150 3083.0 -178L3203.0 -121Q3187.0 -81 3152.5 -51.0Q3118.0 -21 3071.0 -4.5Q3024.0 12 2968.0 12Z M3286.0 0V-546H3426.0V-438L3418.0 -462Q3437.0 -511 3479.5 -534.5Q3522.0 -558 3579.0 -558Q3641.0 -558 3687.5 -532.0Q3734.0 -506 3760.0 -459.5Q3786.0 -413 3786.0 -351V0H3636.0V-319Q3636.0 -351 3623.5 -374.0Q3611.0 -397 3588.5 -410.0Q3566.0 -423 3536.0 -423Q3507.0 -423 3484.0 -410.0Q3461.0 -397 3448.5 -374.0Q3436.0 -351 3436.0 -319V0Z"></path></svg>
+  </header>
+  <div class="demo" id="demo">Demo mode: answers aren't saved yet.</div>
+  <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <main class="stage" id="stage"></main>
+</div>
+
+<script>
+/* ── Paste your Supabase details here (Project Settings → API). The anon key is safe to publish:
+      the database only lets this page ADD answers and read anonymous totals. ── */
+const SUPABASE_URL = 'https://lnqiamjboztojodzqqjc.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxucWlhbWpib3p0b2pvZHpxcWpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMjUxMDcsImV4cCI6MjExMjkwMTEwN30.piK3eM1Z2yM89YkVB9wJ69hGYu-Xbbhrup0eYNzxpw8';
+const CONSENT_VERSION = '2026-12-15';
+
+let SCHOOLS = null; // { province: [[name, city, CHED code], ...] } from CHED's HEI list
+const schoolsReady = fetch('/survey/schools.json').then(r => r.json()).then(d => SCHOOLS = d).catch(() => SCHOOLS = {});
+const PROVINCES = ['Metro Manila (NCR)','Abra','Agusan del Norte','Agusan del Sur','Aklan','Albay','Antique','Apayao','Aurora','Basilan','Bataan','Batanes','Batangas','Benguet','Biliran','Bohol','Bukidnon','Bulacan','Cagayan','Camarines Norte','Camarines Sur','Camiguin','Capiz','Catanduanes','Cavite','Cebu','Cotabato','Davao de Oro','Davao del Norte','Davao del Sur','Davao Occidental','Davao Oriental','Dinagat Islands','Eastern Samar','Guimaras','Ifugao','Ilocos Norte','Ilocos Sur','Iloilo','Isabela','Kalinga','La Union','Laguna','Lanao del Norte','Lanao del Sur','Leyte','Maguindanao del Norte','Maguindanao del Sur','Marinduque','Masbate','Misamis Occidental','Misamis Oriental','Mountain Province','Negros Occidental','Negros Oriental','Northern Samar','Nueva Ecija','Nueva Vizcaya','Occidental Mindoro','Oriental Mindoro','Palawan','Pampanga','Pangasinan','Quezon','Quirino','Rizal','Romblon','Samar','Sarangani','Siquijor','Sorsogon','South Cotabato','Southern Leyte','Sultan Kudarat','Sulu','Surigao del Norte','Surigao del Sur','Tarlac','Tawi-Tawi','Zambales','Zamboanga del Norte','Zamboanga del Sur','Zamboanga Sibugay'];
+const LIVE = !SUPABASE_URL.startsWith('YOUR_');
+const A = {}; const started = Date.now();
+const $ = s => document.querySelector(s);
+if (!LIVE) $('#demo').style.display = 'block';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const refCode = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = new Uint32Array(6); crypto.getRandomValues(b); return 'KT-' + [...b].map(x => a[x % a.length]).join(''); };
+
+/* A searchable picker used for province and school. items: strings or {label, sub, value}. */
+function picker(el, emoji, title, sub, items, onPick, allowTyped, placeholder) {
+  el.innerHTML = `<div class="emoji">${emoji}</div><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}
+    <input type="text" id="q" placeholder="${placeholder}" autocomplete="off" maxlength="120"><div class="list" id="ls"></div>`;
+  const q = el.querySelector('#q'), ls = el.querySelector('#ls');
+  const norm = v => v.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const all = items.map(i => typeof i === 'string' ? { label: i, value: i } : i);
+  const draw = () => { const t = norm(q.value.trim()); ls.textContent = '';
+    const words = t.split(/\s+/).filter(Boolean);
+    const score = i => { const l = norm(i.label); return l.startsWith(t) ? 0 : l.split(/[\s\-–(]+/).some(w => w.startsWith(words[0] || '')) ? 1 : 2; };
+    const hits = all.filter(i => { const h = norm(i.label + ' ' + (i.sub || '')); return words.every(w => h.includes(w)); }).sort((a, b) => score(a) - score(b));
+    hits.slice(0, 60).forEach(i => { const b = document.createElement('button'); b.textContent = i.label;
+      if (i.sub) { const sm = document.createElement('small'); sm.textContent = i.sub; b.appendChild(sm); }
+      b.onclick = () => onPick(i, true); ls.appendChild(b); });
+    if (hits.length > 60) { const m = document.createElement('p'); m.className = 'tiny'; m.textContent = `+${hits.length - 60} more. I-type pa para mahanap.`; ls.appendChild(m); }
+    if (allowTyped && t.length > 2 && !all.some(i => norm(i.label) === t)) { const b = document.createElement('button'); b.textContent = `➕ Wala sa list? Gamitin: "${q.value.trim()}"`; b.style.borderStyle = 'dashed';
+      b.onclick = () => onPick({ label: q.value.trim().slice(0, 120), value: q.value.trim().slice(0, 120) }, false); ls.appendChild(b); } };
+  q.oninput = draw; draw(); setTimeout(() => q.focus(), 450);
+}
+
+const S = [
+ { id:'intro', render: el => el.innerHTML = `
+    <span class="hello">1-MINUTE SURVEY</span>
+    <div class="emoji">🍱</div>
+    <h1>Pagod ka na ba sa pila sa canteen?</h1>
+    <p class="sub">Gumagawa kami ng app para mabawasan ang pila sa school canteen. Gusto naming malaman ang experience mo. Walang tama o maling sagot!</p>
+    <ul class="privacy">
+      <li>🙈 <span><b>Optional ang pangalan.</b> Pwede kang sumagot nang anonymous.</span></li>
+      <li>🔒 <span><b>Hindi namin ibebenta o ibibigay</b> ang sagot mo sa school mo o kahit kanino.</span></li>
+      <li>🗑️ <span><b>Pwede mong ipa-delete</b> anytime. Names at contacts are auto-deleted after 12 months.</span></li>
+    </ul>
+    <a class="plink" href="/survey/privacy.html" target="_blank" rel="noopener">Basahin ang buong Privacy Notice →</a>
+    <div class="next"><button class="cta" data-go>Tara, simulan na!</button></div>` },
+
+ { id:'age', render: el => opts(el, '🎂', '18 years old ka na ba?', 'Para alam namin kung paano iingatan ang data mo.', 'age_group',
+    [['Oo, 18+ na ako','','18+','🙋'],['Hindi pa, under 18','Anonymous ka, walang pangalan o contact','Under 18','🧒']]) },
+
+ { id:'name', skip: () => A.age_group === 'Under 18', render: el => { el.innerHTML = `
+    <div class="emoji">👋</div>
+    <h1>Ano'ng pangalan mo?</h1>
+    <p class="sub">Optional. Pwede mong i-skip para anonymous.</p>
+    <input type="text" id="nm" placeholder="Juan Dela Cruz" maxlength="80" autocomplete="name" value="${esc(A.full_name || '')}">
+    <div class="next" style="display:grid;gap:10px"><button class="cta" id="go" disabled>Next</button><button class="cta ghost" id="sk">Skip, anonymous na lang</button></div>`;
+    const nm = el.querySelector('#nm'), go = el.querySelector('#go');
+    nm.oninput = () => go.disabled = nm.value.trim().length < 2;
+    nm.oninput(); nm.onkeydown = e => { if (e.key === 'Enter' && !go.disabled) go.click(); };
+    go.onclick = () => { A.full_name = nm.value.trim(); next(); };
+    el.querySelector('#sk').onclick = () => { A.full_name = null; next(); };
+    setTimeout(() => nm.focus(), 450); } },
+
+ { id:'province', render: el => picker(el, '🗺️', 'Saang province ang school mo?', null, PROVINCES,
+    i => { if (A.province !== i.value) { A.school = null; } A.province = i.value; next(); }, false, 'Search province…') },
+
+ { id:'school', render: el => {
+    el.innerHTML = '<div class="emoji">🏫</div><h1>Loading schools…</h1>';
+    schoolsReady.then(() => { const list = (SCHOOLS[A.province] || []).map(([n, c, u]) => ({ label: n, sub: c, value: n, city: c, uii: u }));
+      picker(el, '🏫', 'Ano\'ng school mo?', list.length ? `${list.length} schools sa ${esc(A.province)}. I-search ang pangalan o bayan.` : 'I-type ang buong pangalan ng school mo.', list,
+        (i, listed) => { A.school = i.value; A.school_listed = listed; A.school_city = i.city || null; A.school_uii = i.uii || null; next(); }, true,
+        list.length ? 'Search school or city…' : 'e.g. Mindanao State University'); }); } },
+
+ { id:'course', render: el => { el.innerHTML = `
+    <div class="emoji">🎓</div>
+    <h1>Course at year level?</h1>
+    <div class="lbl">Course o strand</div>
+    <div class="chips" id="cc"></div>
+    <input type="text" id="co" placeholder="Iba? I-type dito" maxlength="80" style="margin-top:10px;font-size:16px;padding:12px 14px;box-shadow:none">
+    <div class="lbl">Year</div>
+    <div class="chips" id="yy"></div>
+    <div class="next"><button class="cta" id="go" disabled>Next</button></div>`;
+    const C = ['BSIT','BSCS','BSBA','BSA','BSEd','BSHM','BSN','BSCrim','BS Psych','Engineering','STEM','ABM','HUMSS','TVL','GAS'];
+    const Y = ['Grade 11','Grade 12','1st year','2nd year','3rd year','4th year','5th year'];
+    const cc = el.querySelector('#cc'), yy = el.querySelector('#yy'), co = el.querySelector('#co'), go = el.querySelector('#go');
+    const ok = () => go.disabled = !(A.course && A.year_level);
+    const chips = (box, arr, key) => arr.forEach(v => { const b = document.createElement('button'); b.className = 'chip' + (A[key] === v ? ' sel' : ''); b.textContent = v;
+      b.onclick = () => { box.querySelectorAll('.chip').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); A[key] = v; if (key === 'course') co.value = ''; ok(); }; box.appendChild(b); });
+    chips(cc, C, 'course'); chips(yy, Y, 'year_level');
+    co.oninput = () => { cc.querySelectorAll('.chip').forEach(x => x.classList.remove('sel')); A.course = co.value.trim() || null; ok(); };
+    go.onclick = next; ok(); } },
+
+ { id:'days', render: el => opts(el, '🗓️', 'Ilang beses ka bumibili sa canteen kada linggo?', null, 'days_per_week',
+    [['0','Hindi talaga','0'],['1–2','Paminsan-minsan','2'],['3–4','Madalas','4'],['5+','Araw-araw!','5']], true) },
+
+ { id:'wait', render: el => { el.innerHTML = `
+    <h1>Gaano katagal ka usually nakapila?</h1>
+    <p class="sub">I-slide mo 👇</p>
+    <div class="wait"><div class="big" id="fc">🙂</div><div class="num"><span id="wv">10</span> <span>minutes</span></div>
+      <input type="range" id="wr" min="0" max="40" value="${A.wait_minutes ?? 10}" aria-label="Minutes in line"></div>
+    <div class="fact" id="fact"></div>
+    <div class="next"><button class="cta" id="go">Next</button></div>`;
+    const wr = el.querySelector('#wr'), fc = el.querySelector('#fc'), wv = el.querySelector('#wv'), fact = el.querySelector('#fact');
+    const days = +A.days_per_week || 3;
+    const upd = () => { const m = +wr.value; A.wait_minutes = m; wv.textContent = m === 40 ? '40+' : m;
+      fc.textContent = m < 3 ? '😎' : m < 8 ? '🙂' : m < 15 ? '😐' : m < 22 ? '😩' : m < 30 ? '😫' : '💀';
+      fc.style.transform = `scale(${1 + m / 80})`;
+      const hrs = Math.round(m * days * 36 / 60);
+      fact.innerHTML = hrs > 0 ? `That's about <b>${hrs} hours a school year</b> standing in line. 😳` : 'Swerte mo! Halos walang pila. 🍀'; };
+    wr.oninput = upd; upd(); el.querySelector('#go').onclick = next; } },
+
+ { id:'skipmeal', render: el => opts(el, '😤', 'Na-skip mo na ba kumain dahil sa haba ng pila?', null, 'skip_meal',
+    [['Hindi pa','','Never','🙂'],['Minsan','','Sometimes','😕'],['Madalas','','Often','😣'],['Lagi!','','Almost always','😭']], true) },
+
+ { id:'pay', render: el => opts(el, '💸', 'Paano mo gustong magbayad?', 'Pili ka ng isa.', 'preferred_payment',
+    [['GCash','','GCash','💙'],['Maya','','Maya','💚'],['Cash pag-pick up','','Cash at pick-up','🪙']]) },
+
+ { id:'explain', render: el => { el.innerHTML = `
+    <span class="hello">ANO ANG KANTEEN?</span>
+    <h1 style="margin-top:10px;font-size:24px">Order ka bago mag-break. Kunin pag ready na.</h1>
+    <div class="how">
+      <div class="hrow"><div class="mini"><div class="phone"><div class="scr"><div class="st on"><div class="hd">🍛 Aling Nena</div>
+          <div class="mi pick"><span>Adobo + rice</span><span>₱60</span></div><div class="mi"><span>Pancit</span><span>₱40</span></div><div class="mi"><span>Iced tea</span><span>₱20</span></div>
+          <div class="paybtn">Order · ₱61</div></div></div></div></div>
+        <div class="htxt"><span class="no">1</span><b>Order sa phone</b><span>Pili ka sa menu ng canteen bago mag-break.</span></div></div>
+      <div class="hrow"><div class="mini"><div class="phone"><div class="scr"><div class="st on"><div class="hd">💸 Bayad</div>
+          <div class="mi pick"><span>GCash</span><span>✓</span></div><div class="mi"><span>Maya</span><span></span></div><div class="mi"><span>Cash</span><span></span></div>
+          <div class="ok"><div class="big">✅</div><b>Paid!</b></div></div></div></div></div>
+        <div class="htxt"><span class="no">2</span><b>Magbayad</b><span>GCash, Maya, o cash pag-kuha.</span></div></div>
+      <div class="hrow"><div class="mini"><div class="phone"><div class="scr"><div class="st on"><div class="notif" style="animation:none">🔔 <b>Kanteen</b><br>Ready na ang order mo!</div>
+          <div class="tkt"><div style="font-size:10px;font-weight:700;color:var(--muted)">ORDER</div><div class="num">#015</div><div style="font-size:10px;font-weight:700">Walang pila 🎉</div></div></div></div></div></div>
+        <div class="htxt"><span class="no">3</span><b>Kunin pag ready</b><span>May notification. Diretso sa counter, walang pila.</span></div></div>
+    </div>
+    <div class="facts"><span>📲 Libre ang app</span><span>🪙 ₱1 lang per order</span><span>🏫 Approved ng school</span></div>
+    <div class="next"><button class="cta" id="go">Gets ko! 👍</button></div>`;
+    el.querySelector('#go').onclick = next; } },
+
+ { id:'interest', render: el => { el.innerHTML = `
+    <div class="emoji">📱</div>
+    <h1>Kung meron nito sa school mo, gagamitin mo ba?</h1>
+    <p class="sub">Order bago mag-break, bayad sa GCash, Maya o cash, kunin pag ready na.</p>
+    <div class="faces" id="fs"></div>`;
+    [['😴','Hindi'],['🤔','Baka'],['🙂','Siguro'],['😃','Oo'],['🤩','Sobrang oo!']].forEach(([f, l], i) => { const b = document.createElement('button'); b.className = 'face' + (A.interest === i + 1 ? ' sel' : '');
+      b.innerHTML = `${f}<small>${l}</small>`; b.onclick = () => { el.querySelectorAll('.face').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); A.interest = i + 1; setTimeout(next, 280); }; el.querySelector('#fs').appendChild(b); }); } },
+
+ { id:'fee', render: el => opts(el, '🪙', 'Willing ka ba magbayad ng ₱1 per order para hindi na pumila?', 'Dagdag na piso sa presyo ng pagkain, para sa app.', 'pay_fee',
+    [['G! Piso lang','','Yes','✅'],['Pag-iisipan ko','','Maybe','🤔'],['Ayoko','','No','🙅']]) },
+
+ { id:'finish', render: el => { const adult = A.age_group === '18+'; el.innerHTML = `
+    <div class="emoji">🎁</div>
+    <h1>Last na!</h1>
+    ${adult ? `<p class="sub">Optional: iwan ang email o mobile number mo, at piliin kung para saan.</p>
+    <input type="text" id="ct" placeholder="Email o 09XX XXX XXXX" maxlength="80" autocomplete="email" style="margin-top:14px">
+    <div id="ctopts" style="display:none">
+      <label class="consent"><input type="checkbox" id="oe"> <span><b>Early access:</b> i-message ako kapag live na ang Kanteen.</span></label>
+      <label class="consent"><input type="checkbox" id="ov"> <span><b>Verification:</b> pwede akong i-contact <u>isang beses</u> para kumpirmahin na ako ang sumagot.</span></label>
+      <p class="tiny" id="cthint">Kung wala kang pipiliin, hindi namin ise-save ang contact mo.</p>
+    </div>` : `<p class="sub">Anonymous ang sagot mo dahil under 18 ka. Walang pangalan o contact na ise-save.</p>`}
+    <label class="consent main"><input type="checkbox" id="ok"> <span>Nabasa ko ang <a href="/survey/privacy.html" target="_blank" rel="noopener">Privacy Notice</a> at <b>pumapayag akong gamitin ng Kanteen ang mga sagot ko</b> para sa pag-design ng app at sa DICT Startup Grant application nito, ayon sa Data Privacy Act of 2012.</span></label>
+    <div class="next"><button class="cta" id="go" disabled>Submit 🚀</button></div>`;
+    const ok = el.querySelector('#ok'), go = el.querySelector('#go'), ct = el.querySelector('#ct');
+    if (ct) ct.oninput = () => { el.querySelector('#ctopts').style.display = ct.value.trim() ? '' : 'none'; };
+    const validContact = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || /^(\+?63|0)9\d{9}$/.test(v.replace(/[\s-]/g, ''));
+    ok.onchange = () => go.disabled = !ok.checked;
+    go.onclick = () => {
+      A.contact = null; A.optin_early_access = false; A.optin_verification = false;
+      if (ct && ct.value.trim()) {
+        const v = ct.value.trim(), oe = el.querySelector('#oe').checked, ov = el.querySelector('#ov').checked;
+        if (!validContact(v)) { ct.classList.add('shake'); ct.style.borderColor = 'var(--bad)'; setTimeout(() => ct.classList.remove('shake'), 400); return; }
+        if (oe || ov) { A.contact = v; A.optin_early_access = oe; A.optin_verification = ov; }
+      }
+      submit(go); }; } },
+
+ { id:'thanks', render: el => { el.innerHTML = `
+    <div class="emoji">🎉</div>
+    <h1>Salamat${A.full_name ? ', ' + esc(A.full_name.split(' ')[0]) : ''}!</h1>
+    <p class="sub">Malaking tulong ito para mabuo ang Kanteen at mabawasan ang pila sa mga canteen sa buong Pilipinas.</p>
+    <div class="ticket"><div class="t">YOUR REFERENCE CODE</div><div class="no">${A.ref_code}</div>
+      <div class="t">Screenshot mo ito. Gamitin ito kung gusto mong ipa-delete o ipa-check ang sagot mo: zeusmarquezpascual@gmail.com</div></div>
+    <div class="next" style="display:grid;gap:10px"><button class="cta" id="sh">Share sa classmates 📲</button>
+      <button class="cta ghost" onclick="location.href='/survey/results.html'">Tingnan ang live results 📊</button></div>`;
+    el.querySelector('#sh').onclick = async () => { const d = { title:'Kanteen survey', text:'Pagod ka na sa pila sa canteen? 1-minute survey para sa Kanteen 👉', url: location.origin + '/survey/' };
+      try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.text + ' ' + d.url); el.querySelector('#sh').textContent = 'Link copied! ✅'; } } catch (e) {} };
+    confetti(); } }
+];
+
+function opts(el, emoji, q, sub, key, items, two) {
+  el.innerHTML = `<div class="emoji">${emoji}</div><h1>${q}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}<div class="opts${two ? ' two' : ''}"></div>`;
+  const box = el.querySelector('.opts');
+  items.forEach(([label, small, value, e]) => { const b = document.createElement('button'); b.className = 'opt' + (A[key] === value ? ' sel' : '');
+    b.innerHTML = `${e ? `<span class="e">${e}</span>` : ''}<span>${label}${small ? `<small>${small}</small>` : ''}</span>`;
+    b.onclick = () => { box.querySelectorAll('.opt').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); A[key] = value; setTimeout(next, 260); };
+    box.appendChild(b); });
+}
+
+let cur = 0, el = null, hist = [];
+const stage = $('#stage');
+function show(i, dir = 1) {
+  const old = el; cur = i;
+  el = document.createElement('section'); el.className = 'screen'; S[i].render(el);
+  el.querySelectorAll('[data-go]').forEach(b => b.onclick = next);
+  stage.appendChild(el);
+  if (old) { old.classList.remove('on'); if (dir > 0) old.classList.add('out'); old.style.position = 'absolute'; setTimeout(() => old.remove(), 450); }
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
+  $('#bar').style.width = Math.min(100, (i / (S.length - 2)) * 100) + '%';
+  $('#back').style.visibility = hist.length && S[i].id !== 'thanks' ? 'visible' : 'hidden';
+  window.scrollTo({ top: 0 });
+}
+function next() { let n = cur + 1; while (S[n] && S[n].skip && S[n].skip()) n++; hist.push(cur); show(n, 1); }
+$('#back').onclick = () => { if (hist.length) show(hist.pop(), -1); };
+
+async function submit(btn) {
+  if ($('#website').value) { A.ref_code = refCode(); return next(); }
+  btn.disabled = true; btn.textContent = 'Sending…';
+  const minor = A.age_group === 'Under 18';
+  A.ref_code = refCode();
+  const row = {
+    ref_code: A.ref_code, age_group: A.age_group, full_name: minor ? null : (A.full_name || null),
+    province: A.province, school: A.school, school_listed: !!A.school_listed, school_city: A.school_city || null, school_uii: A.school_uii || null, course: A.course, year_level: A.year_level,
+    days_per_week: +A.days_per_week, wait_minutes: A.wait_minutes, skip_meal: A.skip_meal,
+    preferred_payment: A.preferred_payment, interest: A.interest, pay_fee: A.pay_fee,
+    contact: minor ? null : A.contact, contact_is_school_email: !minor && !!A.contact && /@[^@]+\.edu(\.ph)?$/i.test(A.contact),
+    optin_early_access: !minor && !!A.optin_early_access, optin_verification: !minor && !!A.optin_verification,
+    consent_research: true, consent_version: CONSENT_VERSION,
+    seconds_taken: Math.round((Date.now() - started) / 1000)
+  };
+  try {
+    if (LIVE) {
+      const r = await fetch(SUPABASE_URL + '/rest/v1/survey_responses', { method:'POST',
+        headers:{ apikey:SUPABASE_ANON_KEY, Authorization:'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type':'application/json', Prefer:'return=minimal' }, body: JSON.stringify(row) });
+      if (!r.ok) throw new Error(await r.text());
+    } else { console.log('Demo submission', JSON.stringify(row)); await new Promise(r => setTimeout(r, 500)); }
+    next();
+  } catch (e) { btn.disabled = false; btn.textContent = 'Hindi na-send. Try again'; btn.classList.add('shake'); setTimeout(() => btn.classList.remove('shake'), 400); }
+}
+
+function confetti() {
+  const c = $('#confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#FFC72C', '#1C1C1E', '#D9A300', '#34C759', '#FF9500'];
+  const P = Array.from({ length: 140 }, () => ({ x: innerWidth / 2, y: innerHeight / 3, vx: (Math.random() - .5) * 14, vy: Math.random() * -14 - 4, r: Math.random() * 6 + 4, c: cols[Math.floor(Math.random() * 5)], a: Math.random() * 6 }));
+  let t = 0; (function f() { x.clearRect(0, 0, c.width, c.height);
+    P.forEach(p => { p.vy += .45; p.x += p.vx; p.y += p.vy; p.a += .15; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); });
+    if (++t < 160) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height); })();
+}
+
+show(0);
+</script>
+</body>
+</html>

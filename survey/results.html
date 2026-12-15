@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Results · Kanteen Student Survey</title>
+<meta name="theme-color" content="#FFC72C">
+<style>
+@font-face{font-family:'Plus Jakarta Sans';font-weight:500;font-display:swap;src:url(/survey/fonts/pjs-500.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:700;font-display:swap;src:url(/survey/fonts/pjs-700.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:800;font-display:swap;src:url(/survey/fonts/pjs-800.woff2) format('woff2')}
+:root{--mango:#FFC72C;--ink:#1C1C1E;--butter:#FFF3CC;--muted:#5d5d62;--line:#E7E2D3;--edge:#D9A300}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--butter);line-height:1.5}
+main{max-width:900px;margin:0 auto;padding:24px 18px 60px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-size:30px;letter-spacing:-.02em;line-height:1.1}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;background:#34C759;box-shadow:0 0 0 0 rgba(52,199,89,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(52,199,89,0)}100%{box-shadow:0 0 0 0 rgba(52,199,89,0)}}
+.hero{margin-top:18px;background:var(--ink);color:#fff;border-radius:22px;padding:22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.hero .n{font-size:56px;font-weight:800;color:var(--mango);line-height:1}
+.hero .t{font-size:15px;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.tile{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:16px}
+.tile .v{font-size:34px;font-weight:800;line-height:1.1}
+.tile .l{font-size:13.5px;color:var(--muted);font-weight:600;margin-top:4px}
+.panel{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:18px;margin-top:14px}
+.panel h2{font-size:17px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:minmax(120px,38%) 1fr 44px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.track{height:14px;background:var(--butter);border-radius:99px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--mango);border-right:2px solid var(--edge);border-radius:99px;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.row .c{text-align:right;font-weight:800}
+.split{display:flex;height:34px;border-radius:12px;overflow:hidden;border:2px solid var(--ink)}
+.split div{display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;transition:flex .8s}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:13px;font-weight:600}
+.legend span:before{content:'';display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.note{font-size:12.5px;color:var(--muted);margin-top:16px}
+.cta{display:inline-block;margin-top:18px;background:var(--mango);border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:16px;padding:13px 18px;font-weight:800;color:var(--ink);text-decoration:none}
+.demo{background:var(--ink);color:#fff;font-size:12px;font-weight:600;text-align:center;padding:6px;border-radius:10px;margin-bottom:12px;display:none}
+.empty{padding:30px;text-align:center;color:var(--muted);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<div class="demo" id="demo">Demo mode: sample numbers until Supabase is connected.</div>
+<div class="top">
+  <div><h1>Kanteen Student Survey<br>Live results</h1></div>
+  <span class="live"><span class="dot"></span><span id="upd">Loading…</span></span>
+</div>
+
+<div class="hero"><div class="n" id="hResp">0</div><div class="t">students answered<br>from <b id="hSch">0</b> schools in <b id="hProv">0</b> provinces</div></div>
+
+<div class="grid">
+  <div class="tile"><div class="v" id="kWait">–</div><div class="l">average minutes in line</div></div>
+  <div class="tile"><div class="v" id="kHours">–</div><div class="l">hours a school year spent in line</div></div>
+  <div class="tile"><div class="v" id="kSkip">–</div><div class="l">often skip meals because of the line</div></div>
+  <div class="tile"><div class="v" id="kUse">–</div><div class="l">likely or very likely to use Kanteen</div></div>
+  <div class="tile"><div class="v" id="kFee">–</div><div class="l">would pay ₱1 to skip the line (yes or maybe)</div></div>
+</div>
+
+<div class="panel"><h2>How students want to pay</h2><div class="split" id="pay"></div><div class="legend" id="payL"></div></div>
+<div class="panel"><h2>Answers by province</h2><div id="prov"></div></div>
+<div class="panel"><h2>Top schools</h2><div id="sch"></div></div>
+
+<p class="note">Anonymous totals only. Answers finished in under 15 seconds are excluded. Schools or provinces with fewer than 5 answers are grouped as "Others" so no one can be identified. Updates every 30 seconds. <a href="/survey/privacy.html">Privacy Notice</a></p>
+<a class="cta" href="/survey/">Answer the survey →</a>
+</main>
+<script>
+const SUPABASE_URL = 'https://lnqiamjboztojodzqqjc.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxucWlhbWpib3p0b2pvZHpxcWpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMjUxMDcsImV4cCI6MjExMjkwMTEwN30.piK3eM1Z2yM89YkVB9wJ69hGYu-Xbbhrup0eYNzxpw8';
+const LIVE = !SUPABASE_URL.startsWith('YOUR_');
+const $ = s => document.getElementById(s);
+const DEMO = { updated_at: new Date().toISOString(), responses: 247, schools: 31, provinces: 9, avg_wait_min: 13.6, hours_per_year: 31, pct_skip_often: 42, pct_would_use: 81, pct_fee_yes: 64, pct_fee_yes_maybe: 89,
+  payment: { 'GCash': 141, 'Cash at pick-up': 78, 'Maya': 28 },
+  by_province: [{ name: 'Rizal', n: 96 }, { name: 'Metro Manila (NCR)', n: 58 }, { name: 'Laguna', n: 31 }, { name: 'Cavite', n: 24 }, { name: 'Bulacan', n: 17 }, { name: 'Others', n: 21 }],
+  by_school: [{ name: 'Tomas Claudio Colleges', n: 34 }, { name: 'Sample University', n: 22 }, { name: 'Sample College', n: 15 }, { name: 'Others', n: 176 }] };
+if (!LIVE) $('demo').style.display = 'block';
+
+function count(el, to, suf = '') { const from = +(el.dataset.v || 0), t0 = performance.now(); el.dataset.v = to;
+  (function f(t) { const k = Math.min(1, (t - t0) / 700), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); el.textContent = (Number.isInteger(to) ? Math.round(v) : v.toFixed(1)) + suf; if (k < 1) requestAnimationFrame(f); })(t0); }
+function bars(id, rows) { const box = $(id); box.textContent = ''; if (!rows || !rows.length) { box.innerHTML = '<div class="empty">Wala pang sagot.</div>'; return; }
+  const max = Math.max(...rows.map(r => r.n));
+  rows.forEach(r => { const row = document.createElement('div'); row.className = 'row';
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = r.name; nm.title = r.name;
+    const tr = document.createElement('div'); tr.className = 'track'; const i = document.createElement('i'); tr.appendChild(i);
+    const c = document.createElement('div'); c.className = 'c'; c.textContent = r.n;
+    row.append(nm, tr, c); box.appendChild(row); requestAnimationFrame(() => i.style.width = (r.n / max * 100) + '%'); }); }
+function render(d) {
+  count($('hResp'), d.responses || 0); count($('hSch'), d.schools || 0); count($('hProv'), d.provinces || 0);
+  count($('kWait'), +d.avg_wait_min || 0); count($('kHours'), +d.hours_per_year || 0);
+  count($('kSkip'), +d.pct_skip_often || 0, '%'); count($('kUse'), +d.pct_would_use || 0, '%'); count($('kFee'), +d.pct_fee_yes_maybe || 0, '%');
+  const cols = { 'GCash': '#FFC72C', 'Maya': '#34C759', 'Cash at pick-up': '#D9A300' };
+  const pay = d.payment || {}, tot = Object.values(pay).reduce((a, b) => a + b, 0) || 1;
+  $('pay').textContent = ''; $('payL').textContent = '';
+  Object.entries(pay).sort((a, b) => b[1] - a[1]).forEach(([k, v]) => { const s = document.createElement('div'); s.style.flex = v; s.style.background = cols[k] || '#eee';
+    s.textContent = Math.round(v / tot * 100) + '%'; $('pay').appendChild(s);
+    const l = document.createElement('span'); l.style.setProperty('--c', cols[k] || '#eee'); l.textContent = k + ' · ' + v; $('payL').appendChild(l); });
+  bars('prov', d.by_province); bars('sch', d.by_school);
+  $('upd').textContent = 'Updated ' + new Date(d.updated_at).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' });
+}
+async function load() {
+  try {
+    if (!LIVE) return render(DEMO);
+    const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/survey_stats', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: '{}' });
+    if (!r.ok) throw new Error(r.status); render(await r.json());
+  } catch (e) { $('upd').textContent = 'Hindi ma-load. Retrying…'; }
+}
+load(); setInterval(load, 30000);
+</script>
+</body>
+</html>
