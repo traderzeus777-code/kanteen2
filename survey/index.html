@@ -121,6 +121,17 @@ input::placeholder{color:#b9b3a3;font-weight:600}
 .htxt{display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:2px;align-items:center;font-size:13.5px;line-height:1.4;color:#333}
 .htxt .no{grid-row:span 2;width:26px;height:26px;border-radius:50%;background:var(--mango);border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;align-self:start}
 .htxt b{font-size:15.5px;color:var(--ink)}
+
+.follow{margin-top:18px;text-align:center}
+.follow p{font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:10px}
+.socials{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.soc{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;border:2px solid var(--ink);border-radius:16px;padding:11px 12px;box-shadow:0 4px 0 var(--ink);text-align:left;transition:transform .1s,box-shadow .1s}
+.soc:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.soc svg{width:26px;height:26px;flex:none}
+.soc b{display:block;font-size:14.5px;line-height:1.1}
+.soc small{display:block;font-size:11.5px;font-weight:600;opacity:.9}
+.soc.ig{background:linear-gradient(135deg,#F58529,#DD2A7B 55%,#8134AF)}
+.soc.fb{background:#1877F2}
 </style>
 </head>
 <body>
@@ -320,7 +331,16 @@ const S = [
     <div class="ticket"><div class="t">YOUR REFERENCE CODE</div><div class="no">${A.ref_code}</div>
       <div class="t">Screenshot mo ito. Gamitin ito kung gusto mong ipa-delete o ipa-check ang sagot mo: zeusmarquezpascual@gmail.com</div></div>
     <div class="next" style="display:grid;gap:10px"><button class="cta" id="sh">Share sa classmates 📲</button>
-      <button class="cta ghost" onclick="location.href='/survey/results.html'">Tingnan ang live results 📊</button></div>`;
+      <button class="cta ghost" onclick="location.href='/survey/results.html'">Tingnan ang live results 📊</button></div>
+    <div class="follow"><p>I-follow kami para sa updates 👇</p>
+      <div class="socials">
+        <a class="soc ig" href="https://www.instagram.com/kanteen_ph/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg>
+          <span><b>Instagram</b><small>@kanteen_ph</small></span></a>
+        <a class="soc fb" href="https://www.facebook.com/profile.php?id=61597264695389" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.5V21h3z"/></svg>
+          <span><b>Facebook</b><small>Kanteen</small></span></a>
+      </div></div>`;
     el.querySelector('#sh').onclick = async () => { const d = { title:'Kanteen survey', text:'Pagod ka na sa pila sa canteen? 1-minute survey para sa Kanteen 👉', url: location.origin + '/survey/' };
       try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.text + ' ' + d.url); el.querySelector('#sh').textContent = 'Link copied! ✅'; } } catch (e) {} };
     confetti(); } }
