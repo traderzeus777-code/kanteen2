@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Try Kanteen · Clickable demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFC72C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231C1C1E%22/%3E%3Ctext x=%2232%22 y=%2244%22 font-size=%2236%22 font-weight=%22900%22 text-anchor=%22middle%22 fill=%22%23FFC72C%22 font-family=%22Arial%22%3EK%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Tap through a real Kanteen order: order before the bell, the canteen packs it, your phone rings, you pick it up. Nothing is charged.">
+<style>
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/inter-latin.woff2) format("woff2")}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--y:#FFC72C;--yd:#F2A900;--ink:#1C1C1E;--g:#6C6C70;--bg:#F2F2F7;--line:rgba(60,60,67,.14);--green:#1D7A3A;--red:#C9342F}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;color:var(--ink);background:#FBFBFD;letter-spacing:-.012em;line-height:1.35}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.nav{background:var(--y);position:sticky;top:0;z-index:20;padding:10px 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+.nav-in{display:flex;align-items:center;gap:16px}
+.logo{background:var(--ink);color:var(--y);border-radius:10px;padding:4px 10px;font-weight:800;font-size:19px;letter-spacing:-.03em;text-decoration:none}
+.nav .sp{flex:1}
+.btn .sm{display:none}
+@media (max-width:480px){.btn .lg{display:none}.btn .sm{display:inline}}
+.navlink{font-size:15px;font-weight:600;text-decoration:none;min-height:44px;display:flex;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-weight:700;min-height:44px;padding:0 20px;font-size:15px;text-decoration:none}
+.btn.dark{background:var(--ink);color:#fff}
+header.hero{text-align:center;padding:56px 0 28px}
+.eyebrow{font-size:15px;font-weight:700;color:#8A6200}
+h1{font-size:clamp(40px,6vw,68px);font-weight:800;letter-spacing:-.045em;line-height:1.02;margin-top:10px}
+.lead{font-size:clamp(18px,2.2vw,22px);color:var(--g);margin:16px auto 0;max-width:640px}
+.steps{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:24px}
+.steps span{background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
+.steps b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--y);margin-right:6px;font-size:12px}
+.tabs{display:none;justify-content:center;gap:6px;margin:8px auto 0;background:#E9E9EE;border-radius:999px;padding:4px;width:max-content}
+.tabs button{padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px}
+.tabs button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.stage{display:flex;justify-content:center;align-items:flex-start;gap:56px;padding:28px 0 32px;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;align-items:center;gap:14px}
+.col h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.col p.cap{font-size:15px;color:var(--g);max-width:330px;text-align:center;min-height:40px}
+.phone{width:340px;height:700px;border-radius:52px;background:#1C1C1E;padding:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35),0 0 0 2px #3A3A3C inset;position:relative}
+.screen{width:100%;height:100%;border-radius:41px;background:#fff;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:96px;height:28px;border-radius:20px;background:#000;z-index:5}
+.status{height:48px;flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 28px 6px;font-size:14px;font-weight:700}
+.view{flex:1;overflow-y:auto;display:none;flex-direction:column;animation:in .28s ease}
+.view.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.bar{display:flex;align-items:center;gap:8px;padding:6px 16px 10px}
+.bar h3{font-size:26px;font-weight:800;letter-spacing:-.03em;flex:1}
+.back{width:36px;height:36px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:18px;font-weight:700}
+.sub{font-size:14px;color:var(--g);padding:0 16px}
+.list{padding:8px 16px;display:flex;flex-direction:column;gap:10px}
+.stall{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:18px;padding:12px;text-align:left;width:100%}
+.stall .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;flex:none}
+.stall b{display:block;font-size:16px}
+.stall small{display:block;font-size:13px;color:var(--g);margin-top:2px}
+.stall .chev{margin-left:auto;color:#AEAEB2;font-size:20px}
+.banner{margin:6px 16px 4px;background:var(--y);border-radius:20px;padding:14px 16px}
+.banner b{font-size:17px;display:block}
+.banner span{font-size:13px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item .em{width:48px;height:48px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:24px;flex:none}
+.item b{display:block;font-size:15px}
+.item small{font-size:13px;color:var(--g)}
+.item .r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.add{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-size:20px;font-weight:700;display:grid;place-items:center}
+.qty{min-width:18px;text-align:center;font-weight:800}
+.minus{background:var(--bg);color:var(--ink)}
+.item.out{opacity:.45}
+.item.out .r{font-size:12px;font-weight:700;color:var(--red)}
+.foot{padding:12px 16px 18px;border-top:1px solid var(--line);background:#fff;flex:none}
+.cta{width:100%;min-height:52px;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.cta.y{background:var(--y);color:var(--ink)}
+.cta:disabled{background:#D1D1D6;color:#fff;cursor:not-allowed}
+.row{display:flex;justify-content:space-between;font-size:15px;padding:6px 0}
+.row.t{font-weight:800;font-size:17px;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.pay{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.pay button{display:flex;align-items:center;gap:10px;border-radius:14px;padding:12px;background:var(--bg);text-align:left;font-weight:600;font-size:15px;box-shadow:inset 0 0 0 2px transparent}
+.pay button.on{box-shadow:inset 0 0 0 2px var(--ink);background:#fff}
+.pay .dot{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;flex:none}
+.pay small{display:block;font-size:12px;color:var(--g);font-weight:500}
+.ticket{margin:4px 16px;background:var(--y);border-radius:24px;padding:18px}
+.ticket .n{font-size:64px;font-weight:900;letter-spacing:-.05em;line-height:1}
+.ticket small{font-size:13px;font-weight:600}
+.prog{display:flex;flex-direction:column;gap:14px;padding:18px 20px}
+.pstep{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:600;color:#AEAEB2}
+.pstep i{width:26px;height:26px;border-radius:50%;background:#E5E5EA;display:grid;place-items:center;font-style:normal;font-size:13px;color:#fff;flex:none}
+.pstep.done{color:var(--ink)}
+.pstep.done i{background:var(--ink)}
+.pstep.now{color:var(--ink)}
+.pstep.now i{background:var(--y);color:var(--ink);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,199,44,.35)}}
+.hint{margin:0 16px;background:var(--bg);border-radius:14px;padding:12px;font-size:13px;color:var(--g)}
+.ready{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:var(--y)}
+.bell{font-size:72px;animation:ring .5s ease-in-out 4}
+@keyframes ring{25%{transform:rotate(18deg)}75%{transform:rotate(-18deg)}}
+.ready h4{font-size:34px;font-weight:900;letter-spacing:-.04em;margin-top:8px}
+.ready .big{font-size:96px;font-weight:900;letter-spacing:-.06em;line-height:1;margin:8px 0}
+.ready p{font-size:15px;max-width:240px}
+.clip{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--y);border-radius:12px;padding:8px 12px;font-weight:800;margin-top:14px}
+/* canteen */
+.k .screen{background:#1C1C1E;color:#fff}
+.k .status{color:#fff}
+.k .bar h3{color:#fff}
+.ktabs{display:flex;gap:6px;padding:0 16px 8px}
+.ktabs button{flex:1;padding:8px;border-radius:10px;background:#2C2C2E;color:#AEAEB2;font-weight:700;font-size:13px}
+.ktabs button.on{background:var(--y);color:var(--ink)}
+.order{background:#2C2C2E;border-radius:18px;padding:14px;animation:in .3s ease}
+.order.new{box-shadow:0 0 0 2px var(--y)}
+.order .top{display:flex;align-items:center;gap:8px}
+.order .num{font-size:26px;font-weight:900;letter-spacing:-.04em}
+.tag{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.02em}
+.tag.n{background:var(--y);color:var(--ink)}.tag.p{background:#3A3A3C;color:var(--y)}.tag.r{background:#1E4D2B;color:#5BE584}.tag.c{background:#3A3A3C;color:#fff}
+.order ul{list-style:none;margin:8px 0;font-size:14px;color:#D1D1D6}
+.order .who{font-size:12px;color:#8E8E93;margin-left:auto}
+.kbtn{width:100%;min-height:44px;border-radius:12px;background:var(--y);color:var(--ink);font-weight:800;font-size:15px}
+.kbtn.g{background:#30D158}
+.empty{color:#8E8E93;text-align:center;font-size:14px;padding:30px 10px}
+.menurow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #2C2C2E;font-size:15px}
+.sw{width:50px;height:30px;border-radius:999px;background:#30D158;position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:23px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.off{background:#48484A}.sw.off::after{left:3px}
+.sales{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sales div{background:#2C2C2E;border-radius:16px;padding:14px}
+.sales small{font-size:12px;color:#8E8E93;display:block}
+.sales b{font-size:26px;font-weight:900;letter-spacing:-.03em}
+.toast{position:absolute;left:12px;right:12px;top:52px;background:rgba(255,255,255,.96);color:var(--ink);border-radius:18px;padding:12px 14px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:translateY(calc(-100% - 70px));transition:transform .35s cubic-bezier(.2,.9,.3,1.1);z-index:9;display:flex;gap:10px;align-items:center}
+.toast.show{transform:none}
+.toast b{display:block;font-size:14px}
+.toast .ti{width:32px;height:32px;border-radius:8px;background:var(--y);display:grid;place-items:center;font-weight:900;font-size:12px;flex:none}
+.reset{display:block;margin:0 auto 64px;font-size:15px;font-weight:700;color:var(--g);text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.note{text-align:center;font-size:14px;color:var(--g);padding:0 16px 10px}
+.cta-band{background:var(--ink);color:#fff;text-align:center;padding:56px 16px}
+.cta-band h2{font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-.04em}
+.cta-band p{color:#AEAEB2;margin-top:10px;font-size:17px}
+.cta-band .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.cta-band .btn{background:var(--y);color:var(--ink);min-height:52px;padding:0 26px;font-size:16px}
+.cta-band .btn.o{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+@media (max-width:820px){
+  .tabs{display:flex}
+  .stage{gap:0;padding-top:20px}
+  .col{display:none}.col.show{display:flex}
+  .phone{width:min(340px,92vw);height:min(700px,calc(92vw*2.06))}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap nav-in"><a class="logo" href="/">Kanteen</a><span class="sp"></span><a class="navlink" href="/">Home</a><a class="btn dark" href="/#join"><span class="lg">Bring it to your school</span><span class="sm">Join the pilot</span></a></div></nav>
+
+<header class="hero wrap">
+  <p class="eyebrow">Clickable demo</p>
+  <h1>Try a Kanteen order.</h1>
+  <p class="lead">Order on the student phone, then pack it on the canteen phone. Nothing is charged, and no data is saved.</p>
+  <div class="steps"><span><b>1</b>Order</span><span><b>2</b>Canteen packs it</span><span><b>3</b>Phone rings</span><span><b>4</b>Pick up</span></div>
+  <div class="tabs" role="tablist"><button class="on" data-tab="s" role="tab">Student app</button><button data-tab="k" role="tab">Canteen app</button></div>
+</header>
+
+<main class="stage wrap">
+  <!-- STUDENT PHONE -->
+  <section class="col show" id="colS" aria-label="Student app demo">
+    <h2>Student app</h2>
+    <div class="phone"><div class="screen" id="S">
+      <div class="island"></div>
+      <div class="status"><span id="clockS">9:41</span><span>●●● 5G</span></div>
+      <div class="toast" id="toastS"><span class="ti">K</span><div><b>Kanteen</b><span id="toastSt">Your order is ready!</span></div></div>
+
+      <div class="view on" data-v="home">
+        <div class="bar"><h3>Kanteen</h3></div>
+        <div class="banner"><b>Break starts in 12 min</b><span>Order now and skip the pila.</span></div>
+        <p class="sub" style="margin-top:12px;font-weight:700;color:var(--ink)">Stalls in your school</p>
+        <div class="list" id="stalls"></div>
+      </div>
+
+      <div class="view" data-v="menu">
+        <div class="bar"><button class="back" data-go="home" aria-label="Back">‹</button><h3 id="stallName" style="font-size:22px">Stall</h3></div>
+        <p class="sub" id="stallSub">Open · 5–10 min</p>
+        <div class="list" id="menu" style="gap:0"></div>
+        <div style="flex:1"></div>
+        <div class="foot"><button class="cta" id="toBasket" disabled>Add food to order</button></div>
+      </div>
+
+      <div class="view" data-v="basket">
+        <div class="bar"><button class="back" data-go="menu" aria-label="Back">‹</button><h3>Your order</h3></div>
+        <div class="list" style="gap:0" id="lines"></div>
+        <div class="list" style="padding-top:0">
+          <p style="font-weight:800;font-size:15px;margin-top:6px">Pay with</p>
+          <div class="pay" id="pay">
+            <button class="on" data-p="GCash"><span class="dot" style="background:#007DFE">G</span><span>GCash<small>Paid now in the app</small></span></button>
+            <button data-p="Maya"><span class="dot" style="background:#00B26F">M</span><span>Maya<small>Paid now in the app</small></span></button>
+            <button data-p="Cash"><span class="dot" style="background:#8E8E93">₱</span><span>Cash at pick-up<small>Pay at the counter</small></span></button>
+          </div>
+        </div>
+        <div style="flex:1"></div>
+        <div class="foot"><button class="cta y" id="place">Place order</button></div>
+      </div>
+
+      <div class="view" data-v="ticket">
+        <div class="bar"><h3>Order placed</h3></div>
+        <div class="ticket"><small>Order number</small><div class="n" id="tNum">#24</div><small id="tWhere">Ate Lorna’s · GCash</small></div>
+        <div class="prog">
+          <div class="pstep done" id="ps1"><i>✓</i>Placed</div>
+          <div class="pstep now" id="ps2"><i>2</i>Canteen is preparing</div>
+          <div class="pstep" id="ps3"><i>3</i>Ready for pick-up</div>
+        </div>
+        <p class="hint" id="tHint">👉 Now switch to the <b>canteen phone</b> and tap <b>Start preparing</b>, then <b>Mark ready</b>.</p>
+        <div style="flex:1"></div>
+        <div class="foot"><button class="cta" id="autoBtn" style="background:var(--bg);color:var(--ink)">Skip ahead (simulate the canteen)</button></div>
+      </div>
+
+      <div class="view" data-v="ready">
+        <div class="ready">
+          <div class="bell">🔔</div>
+          <h4>It’s ready!</h4>
+          <div class="big" id="rNum">#24</div>
+          <p>Go to the counter and show this number. No line.</p>
+          <span class="clip">🏷 Take clip <span id="rClip">24</span></span>
+        </div>
+        <div class="foot" style="background:var(--y);border:0"><button class="cta" id="picked">I picked it up</button></div>
+      </div>
+
+      <div class="view" data-v="done">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px">
+          <div style="font-size:64px">🍱</div>
+          <h4 style="font-size:30px;font-weight:900;letter-spacing:-.04em;margin-top:8px">Enjoy your meal!</h4>
+          <p style="color:var(--g);margin-top:10px;font-size:15px">That’s the whole thing. You ordered in class, skipped the line and still have your break.</p>
+        </div>
+        <div class="foot"><button class="cta" id="again">Order again</button></div>
+      </div>
+    </div></div>
+    <p class="cap" id="capS">Pick a stall to start.</p>
+  </section>
+
+  <!-- CANTEEN PHONE -->
+  <section class="col k" id="colK" aria-label="Canteen app demo">
+    <h2>Canteen app</h2>
+    <div class="phone"><div class="screen" id="K">
+      <div class="island"></div>
+      <div class="status"><span id="clockK">9:41</span><span>●●● 4G</span></div>
+      <div class="toast" id="toastK"><span class="ti">K</span><div><b>New order</b><span id="toastKt">#24 · Adobo rice</span></div></div>
+      <div class="bar"><h3 style="font-size:22px">Ate Lorna’s</h3><span class="tag r" style="font-size:12px">Open</span></div>
+      <div class="ktabs"><button class="on" data-k="orders">Orders <span id="kCount"></span></button><button data-k="menu">Menu</button><button data-k="sales">Sales</button></div>
+      <div class="view on" data-kv="orders"><div class="list" id="orders"></div></div>
+      <div class="view" data-kv="menu"><div class="list" style="gap:0" id="kmenu"></div><p class="sub" style="padding-top:10px;color:#8E8E93">Turn off an item and students see it as sold out right away.</p></div>
+      <div class="view" data-kv="sales"><div class="list"><div class="sales" id="sales"></div><p class="sub" style="padding:6px 0;color:#8E8E93">Online sales are sent to the canteen the next day. Kanteen charges ₱2 per order.</p></div></div>
+    </div></div>
+    <p class="cap" id="capK">New orders show up here.</p>
+  </section>
+</main>
+<p class="note">This is a demo with sample stalls and prices. The real app is being built for iPhone and Android.</p>
+<button class="reset" id="reset">Start over</button>
+
+<section class="cta-band">
+  <h2>Want this in your school?</h2>
+  <p>We’re looking for schools and canteens in Rizal to run a free pilot.</p>
+  <div class="btns"><a class="btn" href="/#join">Bring Kanteen to your school</a><a class="btn o" href="/survey">Take the 2-minute survey</a></div>
+</section>
+
+<script>
+(function(){
+const STALLS=[
+ {id:'lorna',name:'Ate Lorna’s Lutong Bahay',sub:'Rice meals · 5–10 min',ic:'🍛',bg:'#FFE8A3',items:[
+  {id:'adobo',n:'Chicken adobo + rice',p:65,e:'🍗'},{id:'sinigang',n:'Pork sinigang + rice',p:70,e:'🍲'},{id:'pancit',n:'Pancit canton',p:45,e:'🍜'},{id:'turon',n:'Turon',p:15,e:'🍌'},{id:'tea',n:'Iced tea',p:20,e:'🧋'},{id:'lumpia',n:'Lumpiang shanghai (5 pcs)',p:35,e:'🥟'}]},
+ {id:'ben',name:'Kuya Ben’s Snacks',sub:'Snacks and merienda · 3–5 min',ic:'🥪',bg:'#DDF3E4',items:[
+  {id:'siopao',n:'Siopao asado',p:35,e:'🥟'},{id:'burger',n:'Cheesy burger',p:40,e:'🍔'},{id:'fries',n:'Fries',p:30,e:'🍟'},{id:'juice',n:'Mango juice',p:20,e:'🥤'}]},
+ {id:'drinks',name:'Fresh Drinks Corner',sub:'Shakes and juices · 2–4 min',ic:'🥤',bg:'#E3ECFF',items:[
+  {id:'shake',n:'Mango shake',p:45,e:'🥭'},{id:'buko',n:'Buko juice',p:30,e:'🥥'},{id:'water',n:'Bottled water',p:15,e:'💧'}]}];
+const soldOut=new Set(['lumpia']);
+let stall=null,cart={},payWith='GCash',orderNo=23,current=null,orders=[],sales={count:0,online:0,cash:0};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const peso=n=>'₱'+n.toLocaleString('en-PH');
+function show(v){$$('#S .view').forEach(x=>x.classList.toggle('on',x.dataset.v===v));const caps={home:'Pick a stall to start.',menu:'Add a few items. Sold-out items can’t be ordered.',basket:'Choose how to pay, then place the order.',ticket:'Your order is now on the canteen phone.',ready:'The phone rang. Show the number at the counter.',done:'Done in under a minute, with no line.'};$('#capS').textContent=caps[v]||''}
+function toast(which,text){const t=$('#toast'+which);$('#toast'+which+'t').textContent=text;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+function renderStalls(){$('#stalls').innerHTML=STALLS.map(s=>`<button class="stall" data-s="${s.id}"><span class="ic" style="background:${s.bg}">${s.ic}</span><span><b>${s.name}</b><small>${s.sub}</small></span><span class="chev">›</span></button>`).join('');$$('#stalls .stall').forEach(b=>b.onclick=()=>{stall=STALLS.find(s=>s.id===b.dataset.s);cart={};renderMenu();show('menu')})}
+function renderMenu(){$('#stallName').textContent=stall.name;$('#stallSub').textContent='Open · '+stall.sub.split('·')[1].trim();
+ $('#menu').innerHTML=stall.items.map(i=>{const out=soldOut.has(i.id),q=cart[i.id]||0;return `<div class="item ${out?'out':''}"><span class="em">${i.e}</span><span><b>${i.n}</b><small>${peso(i.p)}</small></span><span class="r">${out?'Sold out':(q?`<button class="add minus" data-m="${i.id}" aria-label="Remove one">−</button><span class="qty">${q}</span>`:'')+(out?'':`<button class="add" data-a="${i.id}" aria-label="Add ${i.n}">+</button>`)}</span></div>`}).join('');
+ $$('#menu [data-a]').forEach(b=>b.onclick=()=>{cart[b.dataset.a]=(cart[b.dataset.a]||0)+1;renderMenu()});
+ $$('#menu [data-m]').forEach(b=>b.onclick=()=>{cart[b.dataset.m]--;if(!cart[b.dataset.m])delete cart[b.dataset.m];renderMenu()});
+ const n=Object.values(cart).reduce((a,b)=>a+b,0),sub=total();const tb=$('#toBasket');tb.disabled=!n;tb.textContent=n?`View order · ${n} item${n>1?'s':''} · ${peso(sub)}`:'Add food to order'}
+function total(){return Object.entries(cart).reduce((a,[id,q])=>a+stall.items.find(i=>i.id===id).p*q,0)}
+function renderBasket(){const sub=total();$('#lines').innerHTML=Object.entries(cart).map(([id,q])=>{const i=stall.items.find(x=>x.id===id);return `<div class="row"><span>${q} × ${i.n}</span><span>${peso(i.p*q)}</span></div>`}).join('')+`<div class="row" style="color:var(--g)"><span>Kanteen service fee</span><span>₱1</span></div><div class="row t"><span>Total</span><span>${peso(sub+1)}</span></div>`;$('#place').textContent=`Place order · ${peso(sub+1)}`}
+$('#toBasket').onclick=()=>{renderBasket();show('basket')};
+$$('#pay button').forEach(b=>b.onclick=()=>{payWith=b.dataset.p;$$('#pay button').forEach(x=>x.classList.toggle('on',x===b))});
+$$('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+$('#place').onclick=()=>{orderNo++;const items=Object.entries(cart).map(([id,q])=>({q,n:stall.items.find(i=>i.id===id).n}));const amt=total();
+ current={no:orderNo,items,pay:payWith,amt,status:'new',stall:stall.name,mine:true};orders.unshift(current);
+ $('#tNum').textContent='#'+orderNo;$('#rNum').textContent='#'+orderNo;$('#rClip').textContent=orderNo;$('#tWhere').textContent=stall.name+' · '+(payWith==='Cash'?'Cash at pick-up':payWith+' · paid');
+ setProg('new');show('ticket');renderOrders();toast('K','#'+orderNo+' · '+items.map(i=>i.q+'× '+i.n).join(', '));$('#capK').textContent='A new order just came in. Tap Start preparing.';
+ if(innerWidth<=820)setTimeout(()=>flashTab(),400)};
+function flashTab(){const b=$('.tabs [data-tab="k"]');b.animate([{background:'#FFC72C'},{background:'transparent'}],{duration:700,iterations:2})}
+function setProg(st){const a=$('#ps2'),b=$('#ps3');a.className='pstep '+(st==='new'?'now':'done');a.querySelector('i').textContent=st==='new'?'2':'✓';a.lastChild.textContent=st==='new'?'Waiting for the canteen':'Canteen is preparing';if(st==='preparing'){a.className='pstep now';a.querySelector('i').textContent='2'}b.className='pstep '+(st==='ready'?'done':'');
+ $('#tHint').innerHTML=st==='new'?'👉 Now switch to the <b>canteen phone</b> and tap <b>Start preparing</b>.':st==='preparing'?'👉 On the canteen phone, tap <b>Mark ready</b> when it’s packed.':''}
+function advance(o){if(o.status==='new'){o.status='preparing'}else if(o.status==='preparing'){o.status='ready';if(o.mine){sales.count++;o.pay==='Cash'?sales.cash+=o.amt:sales.online+=o.amt}}else if(o.status==='ready'){o.status='claimed'}
+ renderOrders();renderSales();if(o.mine){if(o.status==='preparing'){setProg('preparing');$('#capK').textContent='Packing it now. Tap Mark ready when done.'}if(o.status==='ready'){toast('S','#'+o.no+' is ready. Pick it up at '+o.stall.split(' ')[0]+' '+o.stall.split(' ')[1]+'.');setTimeout(()=>show('ready'),700);$('#capK').textContent='The student’s phone just rang.';if(innerWidth<=820)setTimeout(()=>switchTab('s'),900)}}}
+$('#autoBtn').onclick=()=>{if(!current)return;if(current.status==='new'){advance(current);setTimeout(()=>current&&current.status==='preparing'&&advance(current),1600)}else if(current.status==='preparing')advance(current)};
+$('#picked').onclick=()=>{if(current&&current.status==='ready')advance(current);current=null;show('done');$('#capK').textContent='Order handed over. The clip goes back on the counter.'};
+$('#again').onclick=()=>{cart={};show('home')};
+function renderOrders(){const live=orders.filter(o=>o.status!=='claimed');$('#kCount').textContent=live.length?'· '+live.length:'';
+ $('#orders').innerHTML=live.length?live.map(o=>{const tag={new:['n','New'],preparing:['p','Preparing'],ready:['r','Ready']}[o.status];const btn=o.status==='new'?`<button class="kbtn" data-o="${o.no}">Start preparing</button>`:o.status==='preparing'?`<button class="kbtn g" data-o="${o.no}">Mark ready</button>`:`<button class="kbtn" style="background:#3A3A3C;color:#fff" data-o="${o.no}">Handed over · clip ${o.no}</button>`;
+  return `<div class="order ${o.status==='new'?'new':''}"><div class="top"><span class="num">#${o.no}</span><span class="tag ${tag[0]}">${tag[1]}</span><span class="who">${o.pay==='Cash'?'Cash · collect '+peso(o.amt+1):o.pay+' · paid'}</span></div><ul>${o.items.map(i=>`<li>${i.q} × ${i.n}</li>`).join('')}</ul>${btn}</div>`}).join(''):'<p class="empty">No orders yet.<br>Place one on the student phone.</p>';
+ $$('#orders [data-o]').forEach(b=>b.onclick=()=>{const o=orders.find(x=>x.no==b.dataset.o);if(o.status==='ready'&&o.mine){$('#picked').click();return}advance(o)})}
+function renderKMenu(){const items=STALLS[0].items;$('#kmenu').innerHTML=items.map(i=>`<div class="menurow"><span>${i.e} ${i.n}<br><small style="color:#8E8E93">${peso(i.p)}</small></span><button class="sw ${soldOut.has(i.id)?'off':''}" data-t="${i.id}" aria-label="Available: ${i.n}" aria-pressed="${!soldOut.has(i.id)}"></button></div>`).join('');
+ $$('#kmenu [data-t]').forEach(b=>b.onclick=()=>{const id=b.dataset.t;soldOut.has(id)?soldOut.delete(id):soldOut.add(id);renderKMenu();if(stall&&stall.id==='lorna')renderMenu();$('#capK').textContent=soldOut.has(id)?'Students now see it as sold out.':'Back on the menu for students.'})}
+function renderSales(){$('#sales').innerHTML=`<div><small>Orders today</small><b>${sales.count+46}</b></div><div><small>Online sales</small><b>${peso(sales.online+1830)}</b></div><div><small>Cash collected</small><b>${peso(sales.cash+1215)}</b></div><div><small>Kanteen fee</small><b>${peso((sales.count+46)*2)}</b></div>`}
+$$('.ktabs button').forEach(b=>b.onclick=()=>{$$('.ktabs button').forEach(x=>x.classList.toggle('on',x===b));$$('#K .view').forEach(v=>v.classList.toggle('on',v.dataset.kv===b.dataset.k))});
+function switchTab(t){$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));$('#colS').classList.toggle('show',t==='s');$('#colK').classList.toggle('show',t==='k')}
+$$('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+// a background order so the canteen screen isn't empty
+setTimeout(()=>{orders.push({no:21,items:[{q:1,n:'Pancit canton'},{q:1,n:'Iced tea'}],pay:'Cash',amt:65,status:'preparing',stall:'Ate Lorna’s'});renderOrders()},600);
+$('#reset').onclick=()=>location.reload();
+function tick(){const d=new Date(),s=d.getHours()%12||12+':'+String(d.getMinutes()).padStart(2,'0');const t=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0');$('#clockS').textContent=t;$('#clockK').textContent=t}
+tick();setInterval(tick,30000);renderStalls();renderOrders();renderKMenu();renderSales();
+})();
+</script>
+</body>
+</html>
