@@ -143,10 +143,17 @@ h1{font-size:clamp(40px,6vw,68px);font-weight:800;letter-spacing:-.045em;line-he
   .col{display:none}.col.show{display:flex}
   .phone{width:min(340px,92vw);height:min(700px,calc(92vw*2.06))}
 }
+.embed body{background:transparent}
+.embed .nav,.embed .hero .eyebrow,.embed .hero h1,.embed .hero .lead,.embed .cta-band{display:none}
+.embed header.hero{padding:0}
+.embed .steps{margin-top:0}
+.embed .stage{padding-top:20px;padding-bottom:12px}
+.embed .reset{margin-bottom:8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
 <nav class="nav"><div class="wrap nav-in"><a class="logo" href="/">Kanteen</a><span class="sp"></span><a class="navlink" href="/">Home</a><a class="btn dark" href="/#join"><span class="lg">Bring it to your school</span><span class="sm">Join the pilot</span></a></div></nav>
 
 <header class="hero wrap">
@@ -310,7 +317,8 @@ $$('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 setTimeout(()=>{orders.push({no:21,items:[{q:1,n:'Pancit canton'},{q:1,n:'Iced tea'}],pay:'Cash',amt:65,status:'preparing',stall:'Ate Lorna’s'});renderOrders()},600);
 $('#reset').onclick=()=>location.reload();
 function tick(){const d=new Date(),s=d.getHours()%12||12+':'+String(d.getMinutes()).padStart(2,'0');const t=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0');$('#clockS').textContent=t;$('#clockK').textContent=t}
-tick();setInterval(tick,30000);renderStalls();renderOrders();renderKMenu();renderSales();
+tick();setInterval(tick,30000);
+function sendH(){if(parent!==window)parent.postMessage({kanteenDemoHeight:Math.ceil(document.body.getBoundingClientRect().height)},'*')}addEventListener('load',sendH);addEventListener('resize',sendH);new MutationObserver(()=>setTimeout(sendH,50)).observe(document.body,{subtree:true,childList:true,attributes:true});renderStalls();renderOrders();renderKMenu();renderSales();
 })();
 </script>
 </body>
